@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport configuration for responsive mobile-first design -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Promptify AI — AI Prompt Generator</title>
+
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load Inter & Plus Jakarta Sans fonts for crisp iOS-style typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Configure Tailwind custom theme and dark mode class support -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#7C3AED',
+              violet: '#8B5CF6',
+              deep: '#120C24',
+              surfaceDark: '#1A1330',
+              cardDark: '#22193E',
+            }
+          },
+          boxShadow: {
+            'ios-light': '0 10px 30px -10px rgba(124, 58, 237, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.05)',
+            'ios-dark': '0 12px 32px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(139, 92, 246, 0.16)',
+            'glow-purple': '0 8px 24px -4px rgba(124, 58, 237, 0.55)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom styling & smooth iOS transitions */
+    :root {
+      --bg-app-light: #F7F7FB;
+      --bg-app-dark: #090712;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbars on horizontal category/card strips while keeping smooth scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth modal and view animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-fade-slide-up {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Purple gradient pill and border accents inspired by reference design */
+    .purple-gradient-btn {
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+    }
+
+    .dark-card-glow {
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.14) 0%, rgba(25, 19, 46, 0.92) 45%, rgba(16, 12, 30, 0.98) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+    }
+
+    /* Glassmorphic bottom bar */
+    .glass-nav-light {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .glass-nav-dark {
+      background: rgba(16, 12, 30, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* Realistic photo styling & subtle vignette for card readability */
+    .realistic-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-vignette-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(9, 7, 18, 0.14) 0%,
+        rgba(9, 7, 18, 0.0) 45%,
+        rgba(9, 7, 18, 0.58) 100%
+      );
+    }
+  </style>
+</head>
+<body class="bg-[#EFEFF6] dark:bg-[#06040D] text-slate-900 dark:text-white transition-colors duration-300 min-h-screen flex justify-center">
+
+  <!-- Outer desktop/tablet presentation wrapper that renders a sleek iOS mobile viewport on wide screens and full-bleed on mobile -->
+  <div id="app-shell" class="w-full max-w-[440px] min-h-screen sm:my-5 sm:min-h-[844px] sm:max-h-[920px] sm:rounded-[44px] bg-[#FAFAFE] dark:bg-[#0B0816] sm:border-[6px] sm:border-slate-900 dark:sm:border-[#241B42] shadow-2xl relative flex flex-col overflow-hidden transition-colors duration-300">
+
+    <!-- Top iOS Status / App Header -->
+    <header class="px-5 pt-4 pb-2 flex items-center justify-between shrink-0 z-20 bg-[#FAFAFE]/90 dark:bg-[#0B0816]/90 backdrop-blur-md">
+      <div class="flex items-center gap-2">
+        <h1 class="font-display text-[22px] sm:text-[24px] font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+          <span>Promptify AI</span>
+          <!-- Sparkle gradient accent -->
+          <svg class="w-5 h-5 text-violet-600 dark:text-violet-400" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.3 8.7L21 11L14.3 13.3L12 20L9.7 13.3L3 11L9.7 8.7L12 2Z" />
+            <path d="M19 16L20.1 19.1L23 20L20.1 20.9L19 24L17.9 20.9L15 20L17.9 19.1L19 16Z" opacity="0.8" />
+          </svg>
+        </h1>
+      </div>
+
+      <!-- Right Header Controls: Prompt Count Pill + Light/Dark Theme Switch -->
+      <div class="flex items-center gap-2">
+        <button
+          id="library-count-pill"
+          onclick="switchTab('explore')"
+          title="Browse 1,000+ AI prompts"
+          class="hidden xs:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-100/80 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60 hover:scale-105 transition cursor-pointer"
+        >
+          <span>1,000+</span>
+        </button>
+
+        <!-- Theme Switcher matching reference screenshot pill -->
+        <button
+          id="theme-toggle-btn"
+          onclick="toggleTheme()"
+          aria-label="Toggle Light and Dark Theme"
+          class="relative flex items-center bg-slate-200/80 dark:bg-[#1C1534] p-1 rounded-full border border-slate-300/60 dark:border-violet-800/50 cursor-pointer transition-all duration-300"
+        >
+          <!-- Sun icon -->
+          <span id="sun-badge" class="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 bg-white text-amber-500 shadow-sm dark:bg-transparent dark:text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+          </span>
+          <!-- Moon icon -->
+          <span id="moon-badge" class="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 text-slate-500 dark:bg-violet-600 dark:text-white dark:shadow-md">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content Viewport -->
+    <main id="main-scroll-area" class="flex-1 overflow-y-auto no-scrollbar pb-28 px-5">
+
+      <!-- Search Bar (Always accessible on Home & Explore) -->
+      <div id="search-bar-container" class="mt-2 mb-4">
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 text-slate-400 dark:text-violet-300/60 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input
+            id="prompt-search-input"
+            type="text"
+            oninput="handleSearchInput(this.value)"
+            placeholder="Search prompts..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white dark:bg-[#17112B] text-sm font-medium text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/70 border border-slate-200/80 dark:border-violet-900/50 focus:outline-none focus:ring-2 focus:ring-violet-500/60 shadow-xs transition"
+          />
+          <button
+            id="clear-search-btn"
+            onclick="clearSearch()"
+            class="hidden absolute right-3 text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-full cursor-pointer"
+            aria-label="Clear search"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: HOME VIEW ==================== -->
+      <section id="view-home" class="space-y-5">
+
+        <!-- Live Search Results Banner (Shown when user types in search bar) -->
+        <div id="search-results-section" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="search-results-heading" class="text-[16px] font-bold text-slate-900 dark:text-white">Search Results</h2>
+            <button onclick="clearSearch()" class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer">Reset</button>
+          </div>
+          <div id="search-results-grid" class="grid grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Default Home Sections -->
+        <div id="home-default-sections" class="space-y-5">
+
+          <!-- Categories Section -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[16px] sm:text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">Categories</h2>
+              <button onclick="openAllCategories()" class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:opacity-80 cursor-pointer">View all</button>
+            </div>
+
+            <!-- 5 Signature Categories matching Reference Screenshot -->
+            <div id="categories-row" class="grid grid-cols-5 gap-2"></div>
+          </div>
+
+          <!-- Trending Prompts Section -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[16px] sm:text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">Trending Prompts</h2>
+              <button onclick="openSectionAll('trending')" class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:opacity-80 cursor-pointer">View all</button>
+            </div>
+
+            <!-- 3-Column / Horizontal Card Strip matching Reference Screenshot -->
+            <div id="trending-prompts-container" class="grid grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Popular This Week Section -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[16px] sm:text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">Popular This Week</h2>
+              <button onclick="openSectionAll('popular')" class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:opacity-80 cursor-pointer">View all</button>
+            </div>
+
+            <!-- Popular Cards with Likes Counter (e.g. 2.5K, 3.1K, 1.8K) -->
+            <div id="popular-prompts-container" class="grid grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Feature Highlights Strip (Inspired by Reference Callouts) -->
+          <div class="rounded-2xl p-3.5 bg-white dark:bg-[#16102A] border border-slate-200/70 dark:border-violet-900/40 shadow-ios-light dark:shadow-none">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl purple-gradient-btn flex items-center justify-center text-white shadow-sm shrink-0">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2L14.5 9L21.5 11.5L14.5 14L12 21L9.5 14L2.5 11.5L9.5 9L12 2Z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-900 dark:text-white">1,000+ Curated &amp; Viral Prompts</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Midjourney, DALL·E 3, Flux &amp; Reels ideas</p>
+                </div>
+              </div>
+              <button onclick="switchTab('explore')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 dark:bg-violet-950 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60 hover:bg-violet-100 dark:hover:bg-violet-900/70 transition cursor-pointer shrink-0">
+                Explore
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: EXPLORE VIEW (1000+ PROMPTS) ==================== -->
+      <section id="view-explore" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Explore Prompt Vault</h2>
+            <p id="explore-subtitle" class="text-xs text-slate-500 dark:text-slate-400">1,000+ ready-to-copy prompts across all styles</p>
+          </div>
+          <span id="explore-active-filter-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-600 text-white"></span>
+        </div>
+
+        <!-- Filter Chips -->
+        <div id="explore-category-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Model / Style Quick Filter -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setModelFilter('All')" data-model="All" class="model-chip px-3 py-1 rounded-full text-xs font-semibold bg-violet-600 text-white cursor-pointer shrink-0 transition">All Models</button>
+          <button onclick="setModelFilter('Midjourney v6')" data-model="Midjourney v6" class="model-chip px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50 cursor-pointer shrink-0 transition">Midjourney v6</button>
+          <button onclick="setModelFilter('Flux Pro')" data-model="Flux Pro" class="model-chip px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50 cursor-pointer shrink-0 transition">Flux Pro</button>
+          <button onclick="setModelFilter('DALL·E 3')" data-model="DALL·E 3" class="model-chip px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50 cursor-pointer shrink-0 transition">DALL·E 3</button>
+        </div>
+
+        <!-- Explore Prompts Grid -->
+        <div id="explore-prompts-grid" class="grid grid-cols-2 gap-3.5"></div>
+
+        <!-- Load More / Mega Vault Generator Banner for 1,000+ Prompts Experience -->
+        <div id="vault-load-more-box" class="pt-2 pb-4 text-center">
+          <button
+            id="load-more-vault-btn"
+            onclick="loadMoreVaultPrompts()"
+            class="w-full py-3 px-4 rounded-2xl font-semibold text-sm bg-white dark:bg-[#18112E] text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800/60 hover:bg-violet-50 dark:hover:bg-violet-950/70 transition cursor-pointer shadow-xs"
+          >
+            Load More Prompts from 1,000+ Vault
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: CREATE (+) VIEW ==================== -->
+      <section id="view-create" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="create-form-title" class="text-lg font-bold text-slate-900 dark:text-white">Create Custom Prompt</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Craft, organize, and save your own AI prompt</p>
+          </div>
+          <button
+            type="button"
+            onclick="fillSampleInspiration()"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-900 transition cursor-pointer"
+          >
+            ✨ Inspire Me
+          </button>
+        </div>
+
+        <form id="custom-prompt-form" onsubmit="handleSaveCustomPrompt(event)" class="space-y-3.5 bg-white dark:bg-[#16102A] p-4 rounded-3xl border border-slate-200/80 dark:border-violet-900/50 shadow-ios-light dark:shadow-none">
+          <input type="hidden" id="editing-prompt-id" value="" />
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Prompt Title</label>
+            <input
+              id="custom-title"
+              type="text"
+              required
+              placeholder="e.g., Cyberpunk Rainy Rooftop Portrait"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#100B20] text-slate-900 dark:text-white border border-slate-200 dark:border-violet-900/50 focus:outline-none focus:ring-2 focus:ring-violet-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Category</label>
+              <select
+                id="custom-category"
+                class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#100B20] text-slate-900 dark:text-white border border-slate-200 dark:border-violet-900/50 focus:outline-none focus:ring-2 focus:ring-violet-500"
+              >
+                <option value="Trending">Trending</option>
+                <option value="Aesthetic">Aesthetic</option>
+                <option value="Romantic Couple">Romantic Couple</option>
+                <option value="Viral">Viral</option>
+                <option value="Social Media">Social Media</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">AI Model</label>
+              <select
+                id="custom-model"
+                class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#100B20] text-slate-900 dark:text-white border border-slate-200 dark:border-violet-900/50 focus:outline-none focus:ring-2 focus:ring-violet-500"
+              >
+                <option value="Midjourney v6">Midjourney v6</option>
+                <option value="Flux Pro">Flux Pro</option>
+                <option value="DALL·E 3">DALL·E 3</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Visual Preset Style</label>
+            <select
+              id="custom-preset"
+              onchange="updateCreatePreview()"
+              class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#100B20] text-slate-900 dark:text-white border border-slate-200 dark:border-violet-900/50 focus:outline-none focus:ring-2 focus:ring-violet-500"
+            >
+              <option value="sunset-city">Sunset Anime &amp; Cityscape</option>
+              <option value="cozy-morning">Cozy Aesthetic &amp; Sunlight</option>
+              <option value="tropical-beach">Dreamy Tropical Sunset</option>
+              <option value="romantic-couple">Golden Hour Couple Silhouette</option>
+              <option value="neon-social">Neon Social Media Editorial</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Prompt Text</label>
+            <textarea
+              id="custom-prompt-text"
+              rows="4"
+              required
+              placeholder="Write detailed lighting, camera lens, mood, and composition instructions..."
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#100B20] text-slate-900 dark:text-white border border-slate-200 dark:border-violet-900/50 focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-1">
+            <button
+              type="submit"
+              class="flex-1 py-3 px-4 rounded-2xl text-sm font-bold text-white purple-gradient-btn shadow-glow-purple hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+            >
+              <span id="create-submit-label">Save to My Prompts</span>
+            </button>
+            <button
+              type="button"
+              onclick="resetCustomForm()"
+              class="py-3 px-4 rounded-2xl text-sm font-semibold bg-slate-100 dark:bg-[#22193E] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#2D2152] transition cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+        </form>
+
+        <!-- User's Custom Created Prompts List -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Your Created Prompts (<span id="my-prompts-count">0</span>)</h3>
+          </div>
+          <div id="my-created-prompts-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SAVED VIEW ==================== -->
+      <section id="view-saved" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Saved &amp; Bookmarked</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Your favorite prompts &amp; personal collections</p>
+          </div>
+          <span id="saved-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300">0 Saved</span>
+        </div>
+
+        <!-- Collection Filter Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setSavedFilter('all')" data-saved-filter="all" class="saved-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-violet-600 text-white cursor-pointer shrink-0">All Saved</button>
+          <button onclick="setSavedFilter('Trending')" data-saved-filter="Trending" class="saved-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50 cursor-pointer shrink-0">Trending</button>
+          <button onclick="setSavedFilter('Aesthetic')" data-saved-filter="Aesthetic" class="saved-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50 cursor-pointer shrink-0">Aesthetic</button>
+          <button onclick="setSavedFilter('Romantic Couple')" data-saved-filter="Romantic Couple" class="saved-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50 cursor-pointer shrink-0">Romantic Couple</button>
+          <button onclick="setSavedFilter('Viral')" data-saved-filter="Viral" class="saved-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50 cursor-pointer shrink-0">Viral</button>
+          <button onclick="setSavedFilter('Social Media')" data-saved-filter="Social Media" class="saved-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50 cursor-pointer shrink-0">Social Media</button>
+        </div>
+
+        <!-- Saved Prompts Grid -->
+        <div id="saved-prompts-grid" class="grid grid-cols-2 gap-3.5"></div>
+
+        <!-- Empty State -->
+        <div id="saved-empty-state" class="hidden text-center py-10 px-4 rounded-3xl bg-white dark:bg-[#16102A] border border-slate-200/70 dark:border-violet-900/40">
+          <div class="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-400 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-slate-900 dark:text-white mb-1">No Saved Prompts Yet</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Tap the bookmark icon on any prompt card to keep it handy here.</p>
+          <button onclick="switchTab('home')" class="px-4 py-2 rounded-xl text-xs font-bold text-white purple-gradient-btn cursor-pointer">Discover Prompts</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: PROFILE VIEW ==================== -->
+      <section id="view-profile" class="hidden space-y-4">
+        <!-- Profile Header Card -->
+        <div class="rounded-3xl p-4 bg-white dark:bg-[#16102A] border border-slate-200/80 dark:border-violet-900/50 shadow-ios-light dark:shadow-none">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl purple-gradient-btn flex items-center justify-center text-white font-display font-extrabold text-xl shadow-glow-purple shrink-0">
+              PA
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 id="profile-display-name" class="text-base font-extrabold text-slate-900 dark:text-white truncate">Creator Studio</h2>
+                <button onclick="openEditProfileModal()" class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer">Edit</button>
+              </div>
+              <p id="profile-tagline" class="text-xs text-slate-500 dark:text-slate-400 truncate">AI Visual &amp; Social Media Prompt Architect</p>
+              <div class="flex items-center gap-2 mt-1.5">
+                <span id="cloud-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Synced Session
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-slate-100 dark:border-violet-900/40 text-center">
+            <div class="p-2 rounded-2xl bg-slate-50 dark:bg-[#100B20]">
+              <p id="stat-saved-count" class="text-base font-extrabold text-slate-900 dark:text-white">0</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Saved</p>
+            </div>
+            <div class="p-2 rounded-2xl bg-slate-50 dark:bg-[#100B20]">
+              <p id="stat-created-count" class="text-base font-extrabold text-slate-900 dark:text-white">0</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Created</p>
+            </div>
+            <div class="p-2 rounded-2xl bg-slate-50 dark:bg-[#100B20]">
+              <p id="stat-recent-count" class="text-base font-extrabold text-slate-900 dark:text-white">0</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Viewed</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme Appearance Card -->
+        <div class="rounded-3xl p-4 bg-white dark:bg-[#16102A] border border-slate-200/80 dark:border-violet-900/50 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold text-slate-900 dark:text-white">App Appearance</p>
+            <p id="theme-mode-label" class="text-xs text-slate-500 dark:text-slate-400">Clean &amp; Fresh Light Mode</p>
+          </div>
+          <button
+            onclick="toggleTheme()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 cursor-pointer transition"
+          >
+            Switch Theme
+          </button>
+        </div>
+
+        <!-- Recently Viewed Prompts -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Recently Viewed Prompts</h3>
+            <button onclick="clearRecentlyViewed()" class="text-xs font-semibold text-slate-400 hover:text-rose-500 cursor-pointer">Clear</button>
+          </div>
+          <div id="recently-viewed-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== FLOATING / GLASS iOS BOTTOM NAVIGATION BAR ==================== -->
+    <nav id="bottom-nav" class="glass-nav-light dark:glass-nav-dark border-t border-slate-200/80 dark:border-violet-900/40 px-2 pt-2 pb-4 sm:pb-5 flex items-center justify-around shrink-0 z-30">
+      <!-- Home -->
+      <button onclick="switchTab('home')" data-tab="home" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl text-violet-600 dark:text-violet-400 cursor-pointer transition">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z" />
+        </svg>
+        <span class="text-[10px] font-bold">Home</span>
+      </button>
+
+      <!-- Explore -->
+      <button onclick="switchTab('explore')" data-tab="explore" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl text-slate-400 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        <span class="text-[10px] font-semibold">Explore</span>
+      </button>
+
+      <!-- Center Purple "+" Button (Inspired by Reference Dark Mode + Button) -->
+      <button
+        onclick="switchTab('create')"
+        aria-label="Create New Prompt"
+        class="-mt-5 w-12 h-12 rounded-full purple-gradient-btn text-white shadow-glow-purple flex items-center justify-center border-[3px] border-white dark:border-[#120C24] hover:scale-105 active:scale-95 transition cursor-pointer"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+      </button>
+
+      <!-- Saved -->
+      <button onclick="switchTab('saved')" data-tab="saved" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl text-slate-400 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="text-[10px] font-semibold">Saved</span>
+      </button>
+
+      <!-- Profile -->
+      <button onclick="switchTab('profile')" data-tab="profile" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl text-slate-400 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span class="text-[10px] font-semibold">Profile</span>
+      </button>
+    </nav>
+
+    <!-- ==================== PROMPT DETAILS MODAL / SHEET ==================== -->
+    <div id="prompt-detail-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-[430px] max-h-[88vh] overflow-y-auto no-scrollbar rounded-t-[32px] sm:rounded-[32px] bg-white dark:bg-[#150F29] border border-slate-200 dark:border-violet-800/50 shadow-2xl animate-fade-slide-up">
+        <!-- Artwork Header -->
+        <div class="relative h-52 w-full">
+          <div id="detail-artwork-container" class="w-full h-full"></div>
+          <button
+            onclick="closePromptModal()"
+            aria-label="Close prompt details"
+            class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+          <div class="absolute bottom-3 left-4 flex items-center gap-2">
+            <span id="detail-category-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-600 text-white shadow-sm"></span>
+            <span id="detail-model-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/60 backdrop-blur-md text-white"></span>
+          </div>
+        </div>
+
+        <!-- Details Body -->
+        <div class="p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 id="detail-title" class="text-lg font-extrabold text-slate-900 dark:text-white leading-snug"></h3>
+              <p id="detail-likes-text" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+            <button
+              id="detail-bookmark-btn"
+              onclick="toggleBookmarkFromModal()"
+              class="p-2.5 rounded-2xl bg-slate-100 dark:bg-[#22193E] text-slate-700 dark:text-slate-200 hover:text-violet-600 dark:hover:text-violet-400 transition cursor-pointer shrink-0"
+              aria-label="Bookmark prompt"
+            >
+              <svg id="detail-bookmark-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Prompt Box -->
+          <div class="rounded-2xl p-3.5 bg-slate-50 dark:bg-[#0D091A] border border-slate-200/80 dark:border-violet-900/50">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">AI Prompt</span>
+              <button onclick="copyDetailPrompt()" class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer">Copy</button>
+            </div>
+            <p id="detail-prompt-text" class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200 select-all"></p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-2.5">
+            <button
+              id="detail-copy-btn"
+              onclick="copyDetailPrompt()"
+              class="flex-1 py-3 px-4 rounded-2xl text-sm font-bold text-white purple-gradient-btn shadow-glow-purple flex items-center justify-center gap-2 hover:opacity-95 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="detail-copy-label">Copy Prompt</span>
+            </button>
+
+            <button
+              id="detail-edit-btn"
+              onclick="editCurrentModalPrompt()"
+              class="py-3 px-4 rounded-2xl text-sm font-semibold bg-slate-100 dark:bg-[#22193E] text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-[#2E2254] transition cursor-pointer"
+            >
+              Edit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== EDIT PROFILE MODAL ==================== -->
+    <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] rounded-3xl p-5 bg-white dark:bg-[#16102A] border border-slate-200 dark:border-violet-800/50 shadow-2xl animate-fade-slide-up space-y-4">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Edit Creator Profile</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Display Name</label>
+            <input id="edit-profile-name-input" type="text" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#100B20] text-slate-900 dark:text-white border border-slate-200 dark:border-violet-900/50 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Bio / Focus</label>
+            <input id="edit-profile-bio-input" type="text" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#100B20] text-slate-900 dark:text-white border border-slate-200 dark:border-violet-900/50 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button onclick="saveProfileEdits()" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white purple-gradient-btn cursor-pointer">Save Profile</button>
+          <button onclick="closeEditProfileModal()" class="py-2.5 px-4 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#22193E] text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast-banner" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-violet-600 text-white text-xs font-bold shadow-xl flex items-center gap-2 animate-fade-slide-up pointer-events-none">
+      <svg class="w-4 h-4 text-emerald-400 dark:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M5 13l4 4L19 7"></path>
+      </svg>
+      <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+  </div>
+
+  <!-- Firebase Cloud Sync & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CATEGORIES CONFIGURATION ====================
+    const CATEGORIES = [
+      {
+        id: 'Trending',
+        label: 'Trending',
+        iconBgLight: 'bg-purple-100 text-purple-600',
+        iconBgDark: 'bg-purple-600/30 text-purple-300 border-purple-500/40',
+        svg: '<path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
+      },
+      {
+        id: 'Aesthetic',
+        label: 'Aesthetic',
+        iconBgLight: 'bg-pink-100 text-pink-500',
+        iconBgDark: 'bg-pink-600/25 text-pink-300 border-pink-500/40',
+        svg: '<path d="M12 2.5C13.8 6.2 17.5 7.5 17.5 11.5C17.5 14.5 15 17 12 17C9 17 6.5 14.5 6.5 11.5C6.5 7.5 10.2 6.2 12 2.5Z" fill="currentColor"/><circle cx="12" cy="11.5" r="2.2" fill="#FFF"/>'
+      },
+      {
+        id: 'Romantic Couple',
+        label: 'Romantic Couple',
+        iconBgLight: 'bg-rose-100 text-rose-500',
+        iconBgDark: 'bg-rose-600/25 text-rose-300 border-rose-500/40',
+        svg: '<path d="M12 20.5l-1.45-1.32C5.4 14.6 2 11.5 2 7.7 2 4.6 4.4 2.2 7.5 2.2c1.74 0 3.41.81 4.5 2.09C13.09 3.01 14.76 2.2 16.5 2.2 19.6 2.2 22 4.6 22 7.7c0 3.8-3.4 6.9-8.55 11.54L12 20.5z" fill="currentColor"/>'
+      },
+      {
+        id: 'Viral',
+        label: 'Viral',
+        iconBgLight: 'bg-amber-100 text-amber-500',
+        iconBgDark: 'bg-amber-500/25 text-amber-300 border-amber-500/40',
+        svg: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor"/>'
+      },
+      {
+        id: 'Social Media',
+        label: 'Social Media',
+        iconBgLight: 'bg-sky-100 text-sky-500',
+        iconBgDark: 'bg-sky-500/25 text-sky-300 border-sky-500/40',
+        svg: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="currentColor"/>'
+      }
+    ];
+
+    // ==================== REALISTIC PHOTOGRAPHY RENDERER ====================
+    // Prompt-specific realistic photographs matched to each prompt's subject & scene
+    const PROMPT_SPECIFIC_PHOTOS = {
+      'p-1': 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=700&q=85', // City sunset skyline view
+      'p-2': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=85', // Cozy morning coffee & sunlight
+      'p-3': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=85', // Tropical beach sunset
+      'p-4': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85', // Golden hour portrait
+      'p-5': 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=700&q=85', // Sunset couple embrace
+      'p-6': 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=700&q=85', // Neon night city street
+      'p-7': 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=85', // Cafe window & coffee
+      'p-8': 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=700&q=85', // Twilight coastal shore
+      'p-9': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=700&q=85', // Dusk skyline buildings
+      'sunset-city': 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=700&q=85',
+      'cozy-morning': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=85',
+      'tropical-beach': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=85',
+      'romantic-couple': 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=700&q=85',
+      'neon-social': 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=85'
+    };
+
+    const PROMPT_FALLBACK_POOL = [
+      'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=700&q=80',
+      'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80',
+      'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=700&q=80',
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=700&q=80',
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=80',
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80',
+      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80',
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=700&q=80'
+    ];
+
+    function getPhotoUrlForPrompt(itemOrKey, indexHint = 0) {
+      if (typeof itemOrKey === 'object' && itemOrKey !== null) {
+        if (itemOrKey.id && PROMPT_SPECIFIC_PHOTOS[itemOrKey.id]) {
+          return PROMPT_SPECIFIC_PHOTOS[itemOrKey.id];
+        }
+        const text = `${itemOrKey.title || ''} ${itemOrKey.prompt || ''} ${itemOrKey.category || ''}`.toLowerCase();
+        if (text.includes('couple') || text.includes('romantic') || text.includes('embrace') || text.includes('date')) {
+          return indexHint % 2 === 0
+            ? 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=700&q=85'
+            : 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=700&q=85';
+        }
+        if (text.includes('beach') || text.includes('tropical') || text.includes('ocean') || text.includes('coastal') || text.includes('shore')) {
+          return indexHint % 2 === 0
+            ? 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=85'
+            : 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=700&q=85';
+        }
+        if (text.includes('coffee') || text.includes('morning') || text.includes('cafe') || text.includes('cozy') || text.includes('book')) {
+          return indexHint % 2 === 0
+            ? 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=85'
+            : 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=85';
+        }
+        if (text.includes('portrait') || text.includes('avatar') || text.includes('social') || text.includes('reel') || text.includes('creator')) {
+          return indexHint % 2 === 0
+            ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85'
+            : 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=85';
+        }
+        if (text.includes('sunset') || text.includes('skyline') || text.includes('city') || text.includes('neon') || text.includes('night')) {
+          return PROMPT_FALLBACK_POOL[indexHint % PROMPT_FALLBACK_POOL.length];
+        }
+        if (itemOrKey.preset && PROMPT_SPECIFIC_PHOTOS[itemOrKey.preset]) {
+          return PROMPT_SPECIFIC_PHOTOS[itemOrKey.preset];
+        }
+        return PROMPT_FALLBACK_POOL[indexHint % PROMPT_FALLBACK_POOL.length];
+      }
+      return PROMPT_SPECIFIC_PHOTOS[itemOrKey] || PROMPT_FALLBACK_POOL[indexHint % PROMPT_FALLBACK_POOL.length];
+    }
+
+    window.handleRealisticPhotoError = function (imgEl, fallbackIdx = 0) {
+      if (!imgEl) return;
+      const idx = Number(fallbackIdx) || 0;
+      if (!imgEl.dataset.retried) {
+        imgEl.dataset.retried = '1';
+        imgEl.src = PROMPT_FALLBACK_POOL[idx % PROMPT_FALLBACK_POOL.length];
+      } else {
+        imgEl.style.display = 'none';
+      }
+    };
+
+    function renderPromptArtwork(presetOrItem, badgeText = '', likesText = '', indexHint = 0) {
+      const photoUrl = getPhotoUrlForPrompt(presetOrItem, indexHint);
+      const altLabel = typeof presetOrItem === 'object' && presetOrItem?.title
+        ? presetOrItem.title
+        : String(presetOrItem || 'AI prompt photography');
+
+      return `
+        <div class="relative w-full h-full overflow-hidden bg-slate-200 dark:bg-[#1B1334]">
+          <img
+            src="${photoUrl}"
+            alt="${escapeHtml(altLabel)}"
+            loading="lazy"
+            onerror="handleRealisticPhotoError(this, ${indexHint})"
+            class="realistic-photo-img"
+          />
+          <div class="photo-vignette-overlay absolute inset-0 pointer-events-none"></div>
+          ${badgeText ? `
+            <span class="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/55 backdrop-blur-md text-amber-300 border border-white/15 z-10">
+              <span>🔥</span><span>${escapeHtml(badgeText)}</span>
+            </span>
+          ` : ''}
+          ${likesText ? `
+            <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/55 backdrop-blur-md text-white z-10">
+              <span class="text-rose-400">♥</span><span>${escapeHtml(likesText)}</span>
+            </span>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // ==================== INITIAL CURATED PROMPTS LIBRARY ====================
+    const INITIAL_PROMPTS = [
+      {
+        id: 'p-1',
+        title: 'Anime boy looking at the city sunset',
+        category: 'Trending',
+        model: 'Midjourney v6',
+        preset: 'sunset-city',
+        badge: 'Hot',
+        likes: '4.2K',
+        isTrending: true,
+        isPopular: false,
+        prompt: 'Cinematic anime boy in a soft grey hoodie with a dark backpack standing on a high vantage point overlooking a sprawling city skyline at golden hour sunset, warm amber and violet clouds, volumetric light rays, 85mm lens, Makoto Shinkai inspired lighting --ar 3:4'
+      },
+      {
+        id: 'p-2',
+        title: 'Cozy morning, books, coffee, and sunshine',
+        category: 'Aesthetic',
+        model: 'Flux Pro',
+        preset: 'cozy-morning',
+        badge: 'Hot',
+        likes: '3.8K',
+        isTrending: true,
+        isPopular: false,
+        prompt: 'Cozy aesthetic morning scene on soft linen bedding, fresh pink tulips in a clear glass vase, open hardcover book, warm ceramic mug of latte, golden sunlight streaming through window curtains, tranquil slow-living mood, editorial photography'
+      },
+      {
+        id: 'p-3',
+        title: 'Dreamy tropical beach sunset',
+        category: 'Trending',
+        model: 'Midjourney v6',
+        preset: 'tropical-beach',
+        badge: 'Hot',
+        likes: '5.1K',
+        isTrending: true,
+        isPopular: false,
+        prompt: 'Dreamy tropical beach at dusk with towering palm tree silhouettes framing a glowing tangerine and violet horizon, calm ocean waves reflecting twilight sky, serene vacation atmosphere, ultra-detailed color grading --ar 3:4'
+      },
+      {
+        id: 'p-4',
+        title: 'Golden hour editorial portrait',
+        category: 'Social Media',
+        model: 'Flux Pro',
+        preset: 'neon-social',
+        badge: '',
+        likes: '2.5K',
+        isTrending: false,
+        isPopular: true,
+        prompt: 'Clean modern social media profile portrait with soft studio and sunset rim lighting, natural skin texture, confident expression, subtle violet and warm highlights, crisp depth of field, high-fashion editorial look'
+      },
+      {
+        id: 'p-5',
+        title: 'Sunset couple silhouette embrace',
+        category: 'Romantic Couple',
+        model: 'Midjourney v6',
+        preset: 'romantic-couple',
+        badge: '',
+        likes: '3.1K',
+        isTrending: false,
+        isPopular: true,
+        prompt: 'Romantic couple silhouette standing close together against a glowing golden-orange and magenta sunset sky, warm lens flare, tender emotional atmosphere, cinematic film grain, 50mm f/1.4 portrait'
+      },
+      {
+        id: 'p-6',
+        title: 'Neon night street viral reel frame',
+        category: 'Viral',
+        model: 'DALL·E 3',
+        preset: 'neon-social',
+        badge: '',
+        likes: '1.8K',
+        isTrending: false,
+        isPopular: true,
+        prompt: 'Vibrant night city street scene with glowing pink and purple neon signs, wet pavement reflections, moody atmospheric haze, dramatic contrast tailored for viral short-form video covers and thumbnails'
+      },
+      {
+        id: 'p-7',
+        title: 'Pastel cafe window daydream',
+        category: 'Aesthetic',
+        model: 'Flux Pro',
+        preset: 'cozy-morning',
+        badge: 'Hot',
+        likes: '2.9K',
+        isTrending: false,
+        isPopular: true,
+        prompt: 'Aesthetic corner cafe table by a sunlit window with iced matcha latte, floral bouquet, handwritten journal, soft pastel shadows, calm minimalist lifestyle photography'
+      },
+      {
+        id: 'p-8',
+        title: 'Twilight coastal boardwalk walk',
+        category: 'Romantic Couple',
+        model: 'DALL·E 3',
+        preset: 'tropical-beach',
+        badge: '',
+        likes: '2.2K',
+        isTrending: false,
+        isPopular: true,
+        prompt: 'Romantic walk along a quiet tropical shoreline during twilight, soft pink and indigo sky, gentle surf, warm lantern glow in distance, cinematic romance aesthetic'
+      },
+      {
+        id: 'p-9',
+        title: 'Cyber dusk skyline watcher',
+        category: 'Viral',
+        model: 'Midjourney v6',
+        preset: 'sunset-city',
+        badge: 'Hot',
+        likes: '4.6K',
+        isTrending: false,
+        isPopular: true,
+        prompt: 'High-impact viral visual of a lone traveler overlooking a glowing futuristic city at dusk, rich magenta and gold sky gradient, crisp architectural lines, dramatic framing'
+      }
+    ];
+
+    // ==================== EXPANDABLE 1,000+ PROMPT VAULT GENERATOR ====================
+    // Generates authentic, varied prompts across all 5 categories so users can browse 1,000+ prompts seamlessly
+    const VAULT_SUBJECTS = {
+      'Trending': [
+        'Rooftop Horizon Watcher', 'Velvet Dusk Skyscraper', 'Solar Flare Overpass', 'Midnight Train Window',
+        'Starlight Ridge Silhouette', 'Cinematic Rain Alley', 'Golden Hour Glass Tower', 'Aurora Over Harbor'
+      ],
+      'Aesthetic': [
+        'Matcha & Linen Morning', 'Sunlit Dried Florals', 'Minimalist Ceramic Desk', 'Soft Cream Knitwear',
+        'Morning Vinyl & Espresso', 'Pastel Cloud Window', 'Botanical Greenhouse Glow', 'Warm Candlelit Journal'
+      ],
+      'Romantic Couple': [
+        'Sunset Pier Hand-in-Hand', 'Lantern Festival Stroll', 'Golden Field Whisper', 'Rainy Umbrella Embrace',
+        'Oceanfront Dusk Promise', 'Stargazing Rooftop Blanket', 'Warm Cafe Corner Date', 'Autumn Park Twilight'
+      ],
+      'Viral': [
+        'Hyper-Contrast Thumbnail Shot', 'Electric Purple Portal', 'Floating Island Dusk', 'Retro Synthwave Highway',
+        'Dramatic Rim-Light Reveal', 'Surreal Sky Mirror', 'High-Energy Street Frame', 'Glowing Horizon Pulse'
+      ],
+      'Social Media': [
+        'Creator Brand Hero Shot', 'Clean Story Cover Art', 'Modern Carousel Backdrop', 'Minimalist Avatar Frame',
+        'Lifestyle Feed Highlight', 'Soft Gradient Banner', 'Editorial Reels Cover', 'Creator Studio Moodboard'
+      ]
+    };
+
+    const VAULT_PRESETS = ['sunset-city', 'cozy-morning', 'tropical-beach', 'romantic-couple', 'neon-social'];
+    const VAULT_MODELS = ['Midjourney v6', 'Flux Pro', 'DALL·E 3'];
+
+    function generateVaultPrompt(index) {
+      const catObj = CATEGORIES[index % CATEGORIES.length];
+      const category = catObj.id;
+      const subjectList = VAULT_SUBJECTS[category];
+      const baseTitle = subjectList[index % subjectList.length];
+      const vaultNumber = index + 10; // Starts after the 9 featured prompts
+      const preset = VAULT_PRESETS[(index + 1) % VAULT_PRESETS.length];
+      const model = VAULT_MODELS[index % VAULT_MODELS.length];
+      const likesNum = ((1.2 + ((index * 37) % 68) / 10)).toFixed(1) + 'K';
+      const customPhotoUrl = PROMPT_FALLBACK_POOL[index % PROMPT_FALLBACK_POOL.length];
+
+      return {
+        id: `vault-${vaultNumber}`,
+        title: `${baseTitle} #${vaultNumber}`,
+        category,
+        model,
+        preset,
+        photoUrl: customPhotoUrl,
+        badge: index % 5 === 0 ? 'Hot' : '',
+        likes: likesNum,
+        isTrending: false,
+        isPopular: index % 4 === 0,
+        prompt: `${baseTitle} crafted for ${category.toLowerCase()} visual storytelling, rich depth of field, atmospheric lighting, balanced composition, clean color grading, optimized for ${model}.`
+      };
+    }
+
+    // ==================== APPLICATION STATE ====================
+    const state = {
+      theme: 'light', // 'light' or 'dark'
+      activeTab: 'home',
+      searchQuery: '',
+      selectedCategory: 'All',
+      selectedModel: 'All',
+      savedFilter: 'all',
+      vaultRevealedCount: 15, // Shows 15 vault items initially + 9 featured; can load up to 1,000+
+      totalVaultCapacity: 1000,
+      savedIds: [],
+      customPrompts: [],
+      recentlyViewedIds: [],
+      profile: {
+        name: 'Creator Studio',
+        bio: 'AI Visual & Social Media Prompt Architect'
+      },
+      activeModalPromptId: null
+    };
+
+    // Optional Firestore reference if environment provides config
+    let db = null;
+    let userDocRef = null;
+
+    // ==================== STORAGE & CLOUD SYNC HELPERS ====================
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem('promptify_ai_state_v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
+        if (Array.isArray(parsed.savedIds)) state.savedIds = parsed.savedIds;
+        if (Array.isArray(parsed.customPrompts)) state.customPrompts = parsed.customPrompts;
+        if (Array.isArray(parsed.recentlyViewedIds)) state.recentlyViewedIds = parsed.recentlyViewedIds;
+        if (parsed.profile?.name) state.profile.name = parsed.profile.name;
+        if (parsed.profile?.bio) state.profile.bio = parsed.profile.bio;
+      } catch (err) {
+        // Ignore storage parse errors cleanly
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('promptify_ai_state_v1', JSON.stringify({
+          theme: state.theme,
+          savedIds: state.savedIds,
+          customPrompts: state.customPrompts,
+          recentlyViewedIds: state.recentlyViewedIds,
+          profile: state.profile
+        }));
+      } catch (err) {
+        // Fallback if storage quota is restricted
+      }
+
+      // Sync to Firestore if initialized
+      if (db && userDocRef) {
+        setDoc(userDocRef, {
+          theme: state.theme,
+          savedIds: state.savedIds,
+          customPrompts: state.customPrompts,
+          recentlyViewedIds: state.recentlyViewedIds,
+          profile: state.profile,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      }
+    }
+
+    async function initOptionalCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'promptify-ai-default';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        let user;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          user = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          user = cred.user;
+        }
+
+        if (!user) return;
+        userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'promptify_data', 'main');
+
+        const snap = await getDoc(userDocRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.theme) state.theme = data.theme;
+          if (Array.isArray(data.savedIds)) state.savedIds = data.savedIds;
+          if (Array.isArray(data.customPrompts)) state.customPrompts = data.customPrompts;
+          if (Array.isArray(data.recentlyViewedIds)) state.recentlyViewedIds = data.recentlyViewedIds;
+          if (data.profile) state.profile = { ...state.profile, ...data.profile };
+          applyTheme();
+          renderAll();
+        }
+
+        onSnapshot(userDocRef, (docSnap) => {
+          if (!docSnap.exists()) return;
+          const badge = document.getElementById('cloud-status-badge');
+          if (badge) {
+            badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Cloud Synced';
+          }
+        }, () => {});
+      } catch (err) {
+        // Local persistence remains active seamlessly
+      }
+    }
+
+    // ==================== UNIFIED PROMPT CATALOG ====================
+    function getAllPrompts() {
+      const vaultSlice = [];
+      for (let i = 0; i < state.vaultRevealedCount; i++) {
+        vaultSlice.push(generateVaultPrompt(i));
+      }
+      return [...state.customPrompts, ...INITIAL_PROMPTS, ...vaultSlice];
+    }
+
+    function findPromptById(id) {
+      return getAllPrompts().find(p => p.id === id) || null;
+    }
+
+    // ==================== THEME SWITCHING ====================
+    function applyTheme() {
+      const root = document.documentElement;
+      const modeLabel = document.getElementById('theme-mode-label');
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+        if (modeLabel) modeLabel.textContent = 'Bold & Immersive Dark Mode';
+      } else {
+        root.classList.remove('dark');
+        if (modeLabel) modeLabel.textContent = 'Clean & Fresh Light Mode';
+      }
+    }
+
+    window.toggleTheme = function () {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      persistState();
+      renderHomeCategories();
+      renderHomeSections();
+    };
+
+    // ==================== NAVIGATION TABS ====================
+    window.switchTab = function (tabName) {
+      state.activeTab = tabName;
+
+      const views = ['home', 'explore', 'create', 'saved', 'profile'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+      });
+
+      // Show search bar on Home and Explore
+      const searchContainer = document.getElementById('search-bar-container');
+      if (searchContainer) {
+        searchContainer.classList.toggle('hidden', !(tabName === 'home' || tabName === 'explore'));
+      }
+
+      // Update nav button active styles
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-violet-600', isActive);
+        btn.classList.toggle('dark:text-violet-400', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('dark:text-slate-400', !isActive);
+      });
+
+      document.getElementById('main-scroll-area').scrollTop = 0;
+
+      if (tabName === 'explore') renderExplore();
+      if (tabName === 'saved') renderSaved();
+      if (tabName === 'create') renderMyCreatedPrompts();
+      if (tabName === 'profile') renderProfile();
+    };
+
+    // ==================== SEARCH & CATEGORY FILTERS ====================
+    window.handleSearchInput = function (value) {
+      state.searchQuery = value.trim().toLowerCase();
+      const clearBtn = document.getElementById('clear-search-btn');
+      clearBtn.classList.toggle('hidden', !state.searchQuery);
+
+      if (state.activeTab === 'home') {
+        const resultsSection = document.getElementById('search-results-section');
+        const defaultSections = document.getElementById('home-default-sections');
+
+        if (!state.searchQuery) {
+          resultsSection.classList.add('hidden');
+          defaultSections.classList.remove('hidden');
+          return;
+        }
+
+        resultsSection.classList.remove('hidden');
+        defaultSections.classList.add('hidden');
+
+        const matches = getAllPrompts().filter(p =>
+          p.title.toLowerCase().includes(state.searchQuery) ||
+          p.category.toLowerCase().includes(state.searchQuery) ||
+          p.prompt.toLowerCase().includes(state.searchQuery) ||
+          p.model.toLowerCase().includes(state.searchQuery)
+        );
+
+        document.getElementById('search-results-heading').textContent =
+          `Results for "${value.trim()}" (${matches.length})`;
+
+        const grid = document.getElementById('search-results-grid');
+        if (matches.length === 0) {
+          grid.innerHTML = `<p class="col-span-2 text-center text-xs text-slate-500 dark:text-slate-400 py-8">No matching prompts found. Try another keyword or create your own!</p>`;
+        } else {
+          grid.innerHTML = matches.slice(0, 12).map(p => createStandardPromptCard(p)).join('');
+        }
+      } else if (state.activeTab === 'explore') {
+        renderExplore();
+      }
+    };
+
+    window.clearSearch = function () {
+      const input = document.getElementById('prompt-search-input');
+      if (input) input.value = '';
+      handleSearchInput('');
+    };
+
+    window.selectCategoryFromHome = function (categoryName) {
+      state.selectedCategory = categoryName;
+      switchTab('explore');
+    };
+
+    window.openAllCategories = function () {
+      state.selectedCategory = 'All';
+      switchTab('explore');
+    };
+
+    window.openSectionAll = function (sectionType) {
+      state.selectedCategory = 'All';
+      switchTab('explore');
+    };
+
+    // ==================== BOOKMARKS & CLIPBOARD ====================
+    window.toggleBookmark = function (event, promptId) {
+      if (event) event.stopPropagation();
+      const idx = state.savedIds.indexOf(promptId);
+      if (idx > -1) {
+        state.savedIds.splice(idx, 1);
+        showToast('Removed from Saved');
+      } else {
+        state.savedIds.unshift(promptId);
+        showToast('Saved to Favorites');
+      }
+      persistState();
+      renderAll();
+      if (state.activeModalPromptId === promptId) {
+        updateModalBookmarkIcon(promptId);
+      }
+    };
+
+    window.copyPromptText = function (event, promptId) {
+      if (event) event.stopPropagation();
+      const item = findPromptById(promptId);
+      if (!item) return;
+
+      copyToClipboardSafe(item.prompt);
+      showToast('Prompt copied to clipboard!');
+    };
+
+    function copyToClipboardSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => fallbackExecCopy(text));
+      } else {
+        fallbackExecCopy(text);
+      }
+    }
+
+    function fallbackExecCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // ==================== PROMPT DETAILS MODAL ====================
+    window.openPromptModal = function (promptId) {
+      const item = findPromptById(promptId);
+      if (!item) return;
+
+      state.activeModalPromptId = promptId;
+
+      // Record in recently viewed
+      state.recentlyViewedIds = [promptId, ...state.recentlyViewedIds.filter(id => id !== promptId)].slice(0, 12);
+      persistState();
+
+      document.getElementById('detail-artwork-container').innerHTML = renderPromptArtwork(item, '', '', 0);
+      document.getElementById('detail-category-pill').textContent = item.category;
+      document.getElementById('detail-model-pill').textContent = item.model;
+      document.getElementById('detail-title').textContent = item.title;
+      document.getElementById('detail-likes-text').textContent = `♥ ${item.likes} creators loved this prompt`;
+      document.getElementById('detail-prompt-text').textContent = item.prompt;
+      document.getElementById('detail-copy-label').textContent = 'Copy Prompt';
+
+      updateModalBookmarkIcon(promptId);
+      document.getElementById('prompt-detail-modal').classList.remove('hidden');
+    };
+
+    window.closePromptModal = function () {
+      state.activeModalPromptId = null;
+      document.getElementById('prompt-detail-modal').classList.add('hidden');
+    };
+
+    function updateModalBookmarkIcon(promptId) {
+      const isSaved = state.savedIds.includes(promptId);
+      const icon = document.getElementById('detail-bookmark-icon');
+      if (icon) {
+        icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
+      }
+    }
+
+    window.toggleBookmarkFromModal = function () {
+      if (!state.activeModalPromptId) return;
+      toggleBookmark(null, state.activeModalPromptId);
+    };
+
+    window.copyDetailPrompt = function () {
+      if (!state.activeModalPromptId) return;
+      const item = findPromptById(state.activeModalPromptId);
+      if (!item) return;
+      copyToClipboardSafe(item.prompt);
+      document.getElementById('detail-copy-label').textContent = 'Copied!';
+      showToast('Prompt copied!');
+      setTimeout(() => {
+        const lbl = document.getElementById('detail-copy-label');
+        if (lbl) lbl.textContent = 'Copy Prompt';
+      }, 1800);
+    };
+
+    window.editCurrentModalPrompt = function () {
+      if (!state.activeModalPromptId) return;
+      const item = findPromptById(state.activeModalPromptId);
+      if (!item) return;
+      closePromptModal();
+      switchTab('create');
+
+      const isCustom = state.customPrompts.some(cp => cp.id === item.id);
+      document.getElementById('editing-prompt-id').value = isCustom ? item.id : '';
+      document.getElementById('custom-title').value = isCustom ? item.title : `${item.title} (Remix)`;
+      document.getElementById('custom-category').value = item.category;
+      document.getElementById('custom-model').value = item.model;
+      document.getElementById('custom-preset').value = item.preset;
+      document.getElementById('custom-prompt-text').value = item.prompt;
+      document.getElementById('create-form-title').textContent = isCustom ? 'Edit Your Prompt' : 'Remix & Customize Prompt';
+      document.getElementById('create-submit-label').textContent = isCustom ? 'Update Prompt' : 'Save Remix';
+    };
+
+    // ==================== CREATE / EDIT CUSTOM PROMPTS ====================
+    window.handleSaveCustomPrompt = function (event) {
+      event.preventDefault();
+      const editId = document.getElementById('editing-prompt-id').value.trim();
+      const title = document.getElementById('custom-title').value.trim();
+      const category = document.getElementById('custom-category').value;
+      const model = document.getElementById('custom-model').value;
+      const preset = document.getElementById('custom-preset').value;
+      const promptText = document.getElementById('custom-prompt-text').value.trim();
+
+      if (!title || !promptText) return;
+
+      if (editId) {
+        state.customPrompts = state.customPrompts.map(p =>
+          p.id === editId ? { ...p, title, category, model, preset, prompt: promptText } : p
+        );
+        showToast('Prompt updated!');
+      } else {
+        const newPrompt = {
+          id: `custom-${Date.now()}`,
+          title,
+          category,
+          model,
+          preset,
+          badge: 'New',
+          likes: '1.0K',
+          isTrending: false,
+          isPopular: false,
+          prompt: promptText
+        };
+        state.customPrompts.unshift(newPrompt);
+        if (!state.savedIds.includes(newPrompt.id)) {
+          state.savedIds.unshift(newPrompt.id);
+        }
+        showToast('Custom prompt created & saved!');
+      }
+
+      persistState();
+      resetCustomForm();
+      renderAll();
+      renderMyCreatedPrompts();
+    };
+
+    window.resetCustomForm = function () {
+      document.getElementById('editing-prompt-id').value = '';
+      document.getElementById('custom-prompt-form').reset();
+      document.getElementById('create-form-title').textContent = 'Create Custom Prompt';
+      document.getElementById('create-submit-label').textContent = 'Save to My Prompts';
+    };
+
+    window.fillSampleInspiration = function () {
+      const ideas = [
+        {
+          title: 'Lavender Twilight Rooftop Lounge',
+          category: 'Aesthetic',
+          model: 'Midjourney v6',
+          preset: 'sunset-city',
+          prompt: 'Cozy rooftop terrace at twilight overlooking soft lavender and warm peach horizon, string fairy lights, plush cushions, dreamy depth of field, editorial photography'
+        },
+        {
+          title: 'Golden Sunset Beach Walk',
+          category: 'Romantic Couple',
+          model: 'Flux Pro',
+          preset: 'tropical-beach',
+          prompt: 'Romantic couple walking barefoot along a calm beach at sunset, glowing amber sky reflecting on wet sand, warm breeze, cinematic 35mm film aesthetic'
+        },
+        {
+          title: 'Viral Neon Creator Cover',
+          category: 'Viral',
+          model: 'DALL·E 3',
+          preset: 'neon-social',
+          prompt: 'Eye-catching vertical cover art with bold violet and magenta neon rim light, crisp subject separation, modern clean composition for social reels'
+        }
+      ];
+      const pick = ideas[Math.floor(Math.random() * ideas.length)];
+      document.getElementById('editing-prompt-id').value = '';
+      document.getElementById('custom-title').value = pick.title;
+      document.getElementById('custom-category').value = pick.category;
+      document.getElementById('custom-model').value = pick.model;
+      document.getElementById('custom-preset').value = pick.preset;
+      document.getElementById('custom-prompt-text').value = pick.prompt;
+      showToast('Inspiration loaded!');
+    };
+
+    window.deleteCustomPrompt = function (id) {
+      state.customPrompts = state.customPrompts.filter(p => p.id !== id);
+      state.savedIds = state.savedIds.filter(sid => sid !== id);
+      persistState();
+      renderMyCreatedPrompts();
+      renderAll();
+      showToast('Prompt deleted');
+    };
+
+    // ==================== CARD RENDERERS ====================
+    function createHomeReferenceCard(item, mode = 'trending', indexHint = 0) {
+      const isSaved = state.savedIds.includes(item.id);
+      const isDark = state.theme === 'dark';
+
+      const cardClasses = isDark
+        ? 'rounded-2xl overflow-hidden dark-card-glow flex flex-col justify-between cursor-pointer group transition-transform active:scale-[0.98]'
+        : 'rounded-2xl overflow-hidden bg-white border border-slate-200/75 shadow-ios-light flex flex-col justify-between cursor-pointer group transition-transform active:scale-[0.98]';
+
+      const artworkHtml = mode === 'trending'
+        ? renderPromptArtwork(item, item.badge || 'Hot', '', indexHint)
+        : renderPromptArtwork(item, '', item.likes || '2.5K', indexHint);
+
+      return `
+        <article onclick="openPromptModal('${item.id}')" class="${cardClasses}">
+          <div class="aspect-[3/3.85] w-full relative">
+            ${artworkHtml}
+          </div>
+          <div class="p-2 flex items-end justify-between gap-1">
+            <h3 class="text-[11px] leading-[1.25] font-semibold text-slate-800 dark:text-slate-100 line-clamp-2 flex-1">
+              ${escapeHtml(item.title)}
+            </h3>
+            <button
+              type="button"
+              onclick="toggleBookmark(event, '${item.id}')"
+              aria-label="Bookmark ${escapeHtml(item.title)}"
+              class="p-0.5 text-slate-400 dark:text-violet-300/80 hover:text-violet-600 dark:hover:text-violet-300 transition shrink-0 cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function createStandardPromptCard(item, indexHint = 0) {
+      const isSaved = state.savedIds.includes(item.id);
+      return `
+        <article onclick="openPromptModal('${item.id}')" class="rounded-2xl overflow-hidden bg-white dark:bg-[#18112E] border border-slate-200/80 dark:border-violet-900/50 shadow-ios-light dark:shadow-none flex flex-col justify-between cursor-pointer transition active:scale-[0.98]">
+          <div class="aspect-[4/4.3] w-full relative">
+            ${renderPromptArtwork(item, item.badge, item.likes, indexHint)}
+          </div>
+          <div class="p-2.5 space-y-2">
+            <div class="flex items-start justify-between gap-1.5">
+              <h3 class="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug flex-1">${escapeHtml(item.title)}</h3>
+              <button
+                type="button"
+                onclick="toggleBookmark(event, '${item.id}')"
+                aria-label="Bookmark prompt"
+                class="text-slate-400 dark:text-violet-300 hover:text-violet-600 cursor-pointer shrink-0"
+              >
+                <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950 text-violet-700 dark:text-violet-300 truncate">${escapeHtml(item.category)}</span>
+              <button
+                type="button"
+                onclick="copyPromptText(event, '${item.id}')"
+                class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[#251B45] text-slate-700 dark:text-slate-200 hover:bg-violet-600 hover:text-white transition cursor-pointer shrink-0"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ==================== SECTION RENDERERS ====================
+    function renderHomeCategories() {
+      const container = document.getElementById('categories-row');
+      if (!container) return;
+
+      container.innerHTML = CATEGORIES.map(cat => `
+        <button
+          type="button"
+          onclick="selectCategoryFromHome('${cat.id}')"
+          class="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-white dark:bg-[#16102B] border border-slate-200/75 dark:border-violet-800/40 shadow-xs hover:-translate-y-0.5 transition cursor-pointer"
+        >
+          <span class="w-9 h-9 rounded-full ${cat.iconBgLight} dark:border flex items-center justify-center ${cat.iconBgDark}">
+            <svg class="w-4 h-4" viewBox="0 0 24 24">${cat.svg}</svg>
+          </span>
+          <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-200 leading-tight text-center line-clamp-2">
+            ${cat.label}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function renderHomeSections() {
+      const all = getAllPrompts();
+      const trending = all.filter(p => p.isTrending).slice(0, 3);
+      const popular = all.filter(p => p.isPopular).slice(0, 3);
+
+      const trendEl = document.getElementById('trending-prompts-container');
+      const popEl = document.getElementById('popular-prompts-container');
+
+      if (trendEl) {
+        trendEl.innerHTML = trending.map((p, idx) => createHomeReferenceCard(p, 'trending', idx)).join('');
+      }
+      if (popEl) {
+        popEl.innerHTML = popular.map((p, idx) => createHomeReferenceCard(p, 'popular', idx + 3)).join('');
+      }
+    }
+
+    function renderExplore() {
+      // Category filter chips
+      const chipsContainer = document.getElementById('explore-category-chips');
+      const chipList = ['All', ...CATEGORIES.map(c => c.id)];
+      chipsContainer.innerHTML = chipList.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `
+          <button
+            type="button"
+            onclick="setExploreCategory('${cat}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition cursor-pointer ${
+              active
+                ? 'purple-gradient-btn text-white shadow-sm'
+                : 'bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50'
+            }"
+          >
+            ${cat === 'All' ? 'All Categories' : cat}
+          </button>
+        `;
+      }).join('');
+
+      // Model filter chip highlight
+      document.querySelectorAll('.model-chip').forEach(btn => {
+        const isActive = btn.dataset.model === state.selectedModel;
+        btn.className = `model-chip px-3 py-1 rounded-full text-xs font-semibold cursor-pointer shrink-0 transition ${
+          isActive
+            ? 'bg-violet-600 text-white'
+            : 'bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50'
+        }`;
+      });
+
+      const filtered = getAllPrompts().filter(p => {
+        const catOk = state.selectedCategory === 'All' || p.category === state.selectedCategory;
+        const modelOk = state.selectedModel === 'All' || p.model === state.selectedModel;
+        const searchOk = !state.searchQuery ||
+          p.title.toLowerCase().includes(state.searchQuery) ||
+          p.prompt.toLowerCase().includes(state.searchQuery) ||
+          p.category.toLowerCase().includes(state.searchQuery);
+        return catOk && modelOk && searchOk;
+      });
+
+      const badge = document.getElementById('explore-active-filter-badge');
+      if (state.selectedCategory !== 'All' || state.selectedModel !== 'All') {
+        badge.textContent = `${filtered.length} found`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('explore-subtitle').textContent =
+        `Showing ${filtered.length} of ${state.totalVaultCapacity + INITIAL_PROMPTS.length + state.customPrompts.length}+ prompts`;
+
+      const grid = document.getElementById('explore-prompts-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-2 text-center text-xs text-slate-500 dark:text-slate-400 py-10">No prompts match your current filter.</p>`;
+      } else {
+        grid.innerHTML = filtered.map((p, idx) => createStandardPromptCard(p, idx)).join('');
+      }
+    }
+
+    window.setExploreCategory = function (cat) {
+      state.selectedCategory = cat;
+      renderExplore();
+    };
+
+    window.setModelFilter = function (model) {
+      state.selectedModel = model;
+      renderExplore();
+    };
+
+    window.loadMoreVaultPrompts = function () {
+      state.vaultRevealedCount = Math.min(state.totalVaultCapacity, state.vaultRevealedCount + 15);
+      renderExplore();
+      showToast('Loaded more prompts from vault!');
+    };
+
+    function renderSaved() {
+      document.querySelectorAll('.saved-filter-btn').forEach(btn => {
+        const active = btn.dataset.savedFilter === state.savedFilter;
+        btn.className = `saved-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0 transition ${
+          active
+            ? 'bg-violet-600 text-white'
+            : 'bg-white dark:bg-[#191230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-violet-900/50'
+        }`;
+      });
+
+      const all = getAllPrompts();
+      let savedItems = state.savedIds
+        .map(id => all.find(p => p.id === id))
+        .filter(Boolean);
+
+      if (state.savedFilter !== 'all') {
+        savedItems = savedItems.filter(p => p.category === state.savedFilter);
+      }
+
+      document.getElementById('saved-count-badge').textContent = `${state.savedIds.length} Saved`;
+
+      const grid = document.getElementById('saved-prompts-grid');
+      const emptyState = document.getElementById('saved-empty-state');
+
+      if (savedItems.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        grid.innerHTML = savedItems.map(p => createStandardPromptCard(p)).join('');
+      }
+    }
+
+    window.setSavedFilter = function (filter) {
+      state.savedFilter = filter;
+      renderSaved();
+    };
+
+    function renderMyCreatedPrompts() {
+      const listEl = document.getElementById('my-created-prompts-list');
+      const countEl = document.getElementById('my-prompts-count');
+      if (!listEl || !countEl) return;
+
+      countEl.textContent = state.customPrompts.length;
+
+      if (state.customPrompts.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-white/70 dark:bg-[#140E26] border border-dashed border-slate-300 dark:border-violet-800/60 text-center text-xs text-slate-500 dark:text-slate-400">Your custom-created prompts will appear here.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.customPrompts.map(item => `
+        <div onclick="openPromptModal('${item.id}')" class="p-3.5 rounded-2xl bg-white dark:bg-[#16102A] border border-slate-200/80 dark:border-violet-900/50 flex items-center justify-between gap-3 cursor-pointer hover:border-violet-400 transition">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.title)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(item.category)} • ${escapeHtml(item.model)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+            <button onclick="copyPromptText(event, '${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 cursor-pointer">Copy</button>
+            <button onclick="deleteCustomPrompt('${item.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderProfile() {
+      document.getElementById('profile-display-name').textContent = state.profile.name;
+      document.getElementById('profile-tagline').textContent = state.profile.bio;
+      document.getElementById('stat-saved-count').textContent = state.savedIds.length;
+      document.getElementById('stat-created-count').textContent = state.customPrompts.length;
+      document.getElementById('stat-recent-count').textContent = state.recentlyViewedIds.length;
+
+      const recentList = document.getElementById('recently-viewed-list');
+      const all = getAllPrompts();
+      const recentItems = state.recentlyViewedIds
+        .map(id => all.find(p => p.id === id))
+        .filter(Boolean);
+
+      if (recentItems.length === 0) {
+        recentList.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center rounded-2xl bg-white dark:bg-[#16102A] border border-slate-200/70 dark:border-violet-900/40">Tap any prompt card to view details &amp; history.</p>`;
+        return;
+      }
+
+      recentList.innerHTML = recentItems.map(item => `
+        <div onclick="openPromptModal('${item.id}')" class="p-3 rounded-2xl bg-white dark:bg-[#16102A] border border-slate-200/80 dark:border-violet-900/50 flex items-center justify-between gap-3 cursor-pointer">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.title)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(item.category)} • ${escapeHtml(item.model)}</p>
+          </div>
+          <span class="text-xs font-semibold text-violet-600 dark:text-violet-400">View</span>
+        </div>
+      `).join('');
+    }
+
+    window.clearRecentlyViewed = function () {
+      state.recentlyViewedIds = [];
+      persistState();
+      renderProfile();
+      showToast('History cleared');
+    };
+
+    // ==================== PROFILE EDIT MODAL ====================
+    window.openEditProfileModal = function () {
+      document.getElementById('edit-profile-name-input').value = state.profile.name;
+      document.getElementById('edit-profile-bio-input').value = state.profile.bio;
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+    };
+
+    window.closeEditProfileModal = function () {
+      document.getElementById('edit-profile-modal').classList.add('hidden');
+    };
+
+    window.saveProfileEdits = function () {
+      const nameVal = document.getElementById('edit-profile-name-input').value.trim();
+      const bioVal = document.getElementById('edit-profile-bio-input').value.trim();
+      if (nameVal) state.profile.name = nameVal;
+      if (bioVal) state.profile.bio = bioVal;
+      persistState();
+      closeEditProfileModal();
+      renderProfile();
+      showToast('Profile updated!');
+    };
+
+    // ==================== TOAST & UTILITIES ====================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const textEl = document.getElementById('toast-message');
+      if (!banner || !textEl) return;
+      textEl.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      renderHomeCategories();
+      renderHomeSections();
+      if (state.activeTab === 'explore') renderExplore();
+      if (state.activeTab === 'saved') renderSaved();
+      if (state.activeTab === 'profile') renderProfile();
+    }
+
+    // ==================== APP INITIALIZATION ====================
+    loadFromLocalStorage();
+    applyTheme();
+    renderAll();
+    initOptionalCloudSync();
+  </script>
+</body>
+</html>
